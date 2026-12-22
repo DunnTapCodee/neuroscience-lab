@@ -1,0 +1,2 @@
+# Optional: not needed for pretrained inference. Original SPARK code uses TorchIO.
+torchio>=0.19,<1

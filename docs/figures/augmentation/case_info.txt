@@ -1,0 +1,10 @@
+Case ID: BraTS-SSA-00057-000
+Seg path: /kaggle/input/datasets/yakunokamizen/brats-africa/PKG - BraTS-Africa/BraTS-Africa/95_Glioma/BraTS-SSA-00057-000/BraTS-SSA-00057-000-seg.nii
+Axial slice (best_z): 99
+Base seed: 42 (seed = 42 + index)
+Included transforms (single_transforms):
+  - 01_flip_affine: 1. Flip Trái–Phải + Affine nhẹ (seed=43)
+  - 02_scale_shift_gamma: 2. Cường độ toàn cục (Scale / Shift / Gamma) (seed=44)
+  - 03_bias_field: 3. BiasField (Từ trường MRI không đều) (seed=45)
+  - 04_gaussian_noise: 4. Gaussian Noise (Nhiễu hạt / SNR thấp) (seed=46)
+  - 05_smooth_masked_elastic: 5. Smooth Label-Masked Elastic (Biến dạng u mượt) (seed=47)

@@ -1,0 +1,16 @@
+{
+    "channel_names": {
+        "0": "t1n",
+        "1": "t1c",
+        "2": "t2f",
+        "3": "t2w"
+    },
+    "labels": {
+        "background": 0,
+        "TC": 1,
+        "ET": 2,
+        "WT": 3
+    },
+    "numTraining": 60,
+    "file_ending": ".nii.gz"
+}

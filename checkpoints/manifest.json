@@ -1,0 +1,44 @@
+{
+  "source_repo": "brainles/brats25_ssa_spark_neuro",
+  "layer": "sha256:514e907b1286238b8e28a174c4d3396070a7c301e429fa4da52b6b08668921be",
+  "layer_prefix": "workspace/models/mednext-1000e/",
+  "source_commit": "a29ab5b12d2ae806c7b33f40a671e3e9ee186c91",
+  "source_name": "mednext-1000e",
+  "folds": {
+    "0": {
+      "sha256": "aca014c4a2c60541f593c82b158905f4e9d149c000fcabab2ffc54ee4322c22d",
+      "bytes": 140679701,
+      "epoch_in_checkpoint": 96,
+      "trainer": "nnUNetTrainer_MedNext_M_3"
+    },
+    "1": {
+      "sha256": "5b014342b5e7267652a87b4d5b60bc379658b0faaf1eea2e145257a776852234",
+      "bytes": 140674453,
+      "epoch_in_checkpoint": 85,
+      "trainer": "nnUNetTrainer_MedNext_M_3"
+    },
+    "2": {
+      "sha256": "3ae2918fe782442d9d01f4a1858f7d198bf4ee40712d7ea6ced405350938a899",
+      "bytes": 140633685,
+      "epoch_in_checkpoint": 1,
+      "trainer": "nnUNetTrainer_MedNext_M_3"
+    },
+    "3": {
+      "sha256": "937c6973855d3fe229d02b07ea8571c84b1cf11d5710c181705109ab6b810f6f",
+      "bytes": 140664789,
+      "epoch_in_checkpoint": 65,
+      "trainer": "nnUNetTrainer_MedNext_M_3"
+    },
+    "4": {
+      "sha256": "462aa0d76a177004589532dab45f945ba76996a9f95c43226e8a2903948f91da",
+      "bytes": 140668181,
+      "epoch_in_checkpoint": 72,
+      "trainer": "nnUNetTrainer_MedNext_M_3"
+    }
+  },
+  "configs": {
+    "dataset.json": "221319445af997f285ae6c3b31a270190ee363dc089cc74e9d88569b04d2b258",
+    "dataset_fingerprint.json": "7b899c4009d53c283bf8ca25302a97ca2c17836a26be2bbdc4d4e0585ff8d039",
+    "plans.json": "4a0a24239e75bf51a079b6e1198b2a9cfb48a283574d833a8b7f478637b093f1"
+  }
+}

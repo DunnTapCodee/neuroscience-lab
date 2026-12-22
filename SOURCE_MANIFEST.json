@@ -1,0 +1,79 @@
+{
+  "spark_repository": "https://github.com/SPARK-Academy-2025/SPARK-2025",
+  "spark_commit": "a29ab5b12d2ae806c7b33f40a671e3e9ee186c91",
+  "spark_subdirectory": "SPARK2025_BraTs_MODELS/SPARK_NeuroAshanti",
+  "base_trainer_comparison": {
+    "upstream_tag": "v2.6.0",
+    "identical_bytes": true,
+    "sha256": "f54cb393900b034e0419f118ad1a750800fde777d0f362e71cbfb2959066533f"
+  },
+  "files": {
+    "models/nnunet_mednext/network_architecture/mednextv1/MedNextV1.py": {
+      "sha256": "c6cdc72029a145d6e4d7bff40c8c3bc6d2c62f212853aa95b889d16562a4fcca",
+      "origin": "Recovered exact bytes from saved Kaggle V2 notebook; hash verified",
+      "upstream_path": "nnunet_mednext/network_architecture/mednextv1/MedNextV1.py"
+    },
+    "models/nnunet_mednext/network_architecture/mednextv1/blocks.py": {
+      "sha256": "2af27e80a743c84020df50c775e56f83a97a9f4be9d3e461c53b023f2a7da2fe",
+      "origin": "Recovered exact bytes from saved Kaggle V2 notebook; hash verified",
+      "upstream_path": "nnunet_mednext/network_architecture/mednextv1/blocks.py"
+    },
+    "models/nnunet_mednext/network_architecture/mednextv1/create_mednext_v1.py": {
+      "sha256": "374008990583498b07d157f485a6e9032697bb1a0aa4e167090e12eda9b8b09d",
+      "origin": "Recovered exact bytes from saved Kaggle V2 notebook; hash verified",
+      "upstream_path": "nnunet_mednext/network_architecture/mednextv1/create_mednext_v1.py"
+    },
+    "evaluation/metrics_SSA.py": {
+      "sha256": "881d8c5fc97521a262ad207f55b8d41df4e824810e5a63b7866a852f28c87027",
+      "origin": "Recovered exact bytes from saved Kaggle V2 notebook; hash verified",
+      "upstream_path": "metrics_SSA.py"
+    },
+    "LICENSES/MEDNEXT_LICENSE.txt": {
+      "sha256": "7da9f2ddeda836a891f537104530230a7b2318f61ea4c57b05e3dd46a9ae27fd",
+      "origin": "Recovered exact bytes from saved Kaggle V2 notebook; hash verified",
+      "upstream_path": "MEDNEXT_LICENSE.txt"
+    },
+    "LICENSES/METRICS_LICENSE.txt": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "origin": "Recovered exact bytes from saved Kaggle V2 notebook; hash verified",
+      "upstream_path": "METRICS_LICENSE.txt"
+    },
+    "trainers/nnUNetTrainer_MedNext.py": {
+      "sha256": "af7f2066d6e1e153454628419337331fbcf510756c099e0b29cf0d8e0dc909de",
+      "origin": "Downloaded raw file from pinned SPARK source via GitHub",
+      "upstream_path": "nnUNet/nnunetv2/training/nnUNetTrainer/nnUNetTrainer_MedNext.py"
+    },
+    "trainers/reference/nnUNetTrainer.py": {
+      "sha256": "f54cb393900b034e0419f118ad1a750800fde777d0f362e71cbfb2959066533f",
+      "origin": "Downloaded raw file from pinned SPARK source via GitHub",
+      "upstream_path": "nnUNet/nnunetv2/training/nnUNetTrainer/nnUNetTrainer.py"
+    },
+    "augmentation/brats_transform_augmentations.py": {
+      "sha256": "f1603dc89c922aa422333245633bad2550acfe607478bf6d2b820a9ad9ca55a2",
+      "origin": "Downloaded raw file from pinned SPARK source via GitHub",
+      "upstream_path": "brats-transform-augmentations.py"
+    },
+    "LICENSES/NNUNET_LICENSE.txt": {
+      "sha256": "7da9f2ddeda836a891f537104530230a7b2318f61ea4c57b05e3dd46a9ae27fd",
+      "origin": "Downloaded raw file from pinned SPARK source via GitHub",
+      "upstream_path": "nnUNet/LICENSE"
+    },
+    "trainers/reference/nnUNet_pyproject.toml": {
+      "sha256": "fd72dcd4e58dfcbd89ee64f574634cdeedc8eed035f6f6f7dd47bc18c14b25e5",
+      "origin": "Downloaded raw file from pinned SPARK source via GitHub",
+      "upstream_path": "nnUNet/pyproject.toml"
+    },
+    "configs/dataset.json": {
+      "origin": "Original weights bundle / published Docker image layer",
+      "sha256": "221319445af997f285ae6c3b31a270190ee363dc089cc74e9d88569b04d2b258"
+    },
+    "configs/dataset_fingerprint.json": {
+      "origin": "Original weights bundle / published Docker image layer",
+      "sha256": "7b899c4009d53c283bf8ca25302a97ca2c17836a26be2bbdc4d4e0585ff8d039"
+    },
+    "configs/plans.json": {
+      "origin": "Original weights bundle / published Docker image layer",
+      "sha256": "4a0a24239e75bf51a079b6e1198b2a9cfb48a283574d833a8b7f478637b093f1"
+    }
+  }
+}

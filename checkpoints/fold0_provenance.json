@@ -1,0 +1,37 @@
+{
+  "source_image": "docker.io/brainles/brats25_ssa_spark_neuro:latest",
+  "official_algorithm_metadata": "https://github.com/BrainLesion/BraTS/blob/main/brats/data/meta/africa.yml",
+  "source_config_digest": "sha256:408c4d41d03eec9941038e2d91b1368d82244b764e6c0a2ac9a5b221e57fa1d2",
+  "source_layer_digest": "sha256:514e907b1286238b8e28a174c4d3396070a7c301e429fa4da52b6b08668921be",
+  "source_directory": "/workspace/models/mednext-1000e",
+  "model": "MedNeXt-M kernel 3, fold 0, 1000 epochs",
+  "checkpoint_trainer_name": "nnUNetTrainer_MedNext_M_3",
+  "patch_size": [
+    128,
+    160,
+    112
+  ],
+  "extraction": "Original bytes extracted from the published Docker image layer; no training or modification. Checkpoint internal ZIP CRC verified. Original previously supplied ZIP unavailable for byte comparison.",
+  "files": [
+    {
+      "path": "mednext-1000e/dataset.json",
+      "size_bytes": 262,
+      "sha256": "221319445af997f285ae6c3b31a270190ee363dc089cc74e9d88569b04d2b258"
+    },
+    {
+      "path": "mednext-1000e/dataset_fingerprint.json",
+      "size_bytes": 9766,
+      "sha256": "7b899c4009d53c283bf8ca25302a97ca2c17836a26be2bbdc4d4e0585ff8d039"
+    },
+    {
+      "path": "mednext-1000e/fold_0/checkpoint_best.pth",
+      "size_bytes": 140679701,
+      "sha256": "aca014c4a2c60541f593c82b158905f4e9d149c000fcabab2ffc54ee4322c22d"
+    },
+    {
+      "path": "mednext-1000e/plans.json",
+      "size_bytes": 11582,
+      "sha256": "4a0a24239e75bf51a079b6e1198b2a9cfb48a283574d833a8b7f478637b093f1"
+    }
+  ]
+}
