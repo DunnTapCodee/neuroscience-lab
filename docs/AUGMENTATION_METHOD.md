@@ -12,7 +12,7 @@ Trong bài toán phân đoạn u thần kinh đệm (*glioma*) trên dữ liệu
 
 Thay vì chồng chất quá nhiều phép biến đổi phức tạp gây suy giảm kép (*over-augmentation*), quy trình đề xuất ưu tiên **5 phép augmentation cốt lõi, dễ giải thích**, mỗi phép đảm nhiệm một vai trò độc lập và không chồng chéo. Bộ phương pháp này bám sát thực tiễn triển khai của các khung phân đoạn 3D như **nnU-Net** và **NVIDIA Auto3DSeg** (đạt hạng cao tại BraTS-Africa 2023), đồng thời bổ sung phép biến dạng cục bộ có làm mượt trường dịch chuyển để nâng cao tính toàn vẹn đường biên khối u.
 
-Khi huấn luyện thực tế ([`trainers/nnUNetTrainer_MedNext_OurAug.py`](../trainers/nnUNetTrainer_MedNext_OurAug.py)), các phép này chạy **online** trên từng patch 3D kích thước `128×160×112` trong `DataLoader` (trên CPU trước khi đưa vào deep supervision), áp dụng đồng bộ lên cả **4 chuỗi xung MRI (`t1n`, `t1c`, `t2f`, `t2w`)** nhằm bảo toàn mối tương quan không gian giữa các thành phần **WT**, **TC**, **ET**.
+Khi huấn luyện thực tế ([`trainers/nnUNetTrainer_MedNext_OurAug.py`](../trainers/nnUNetTrainer_MedNext_OurAug.py)), các phép này chạy **online** trên từng patch 3D kích thước `96×96×96` trong `DataLoader` (trên CPU trước khi đưa vào deep supervision), áp dụng đồng bộ lên cả **4 chuỗi xung MRI (`t1n`, `t1c`, `t2f`, `t2w`)** nhằm bảo toàn mối tương quan không gian giữa các thành phần **WT**, **TC**, **ET**.
 
 ---
 

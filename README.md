@@ -8,7 +8,7 @@
 Đồ án môn **Khoa học thần kinh** về bài toán **phân đoạn u não glioma trên ảnh MRI đa chuỗi dưới dạng thể tích 3D** theo thiết lập **BraTS-SSA (Sub-Saharan Africa)**:
 - **Đầu vào mô hình:** Tensor 3D 4 kênh đồng không gian giải phẫu (`t1n`, `t1c`, `t2f`, `t2w`).
 - **Đầu ra mô hình:** Logits / mặt nạ phân đoạn theo từng voxel với 4 nhãn (`0`: nền, `1`: lõi hoại tử/không ngấm thuốc `NETC`, `2`: vùng phù nề `ED`, `3`: vùng u ngấm thuốc `ET`), tổng hợp thành 3 vùng đánh giá BraTS: **WT** (`{1,2,3}`), **TC** (`{1,3}`), **ET** (`{3}`).
-- **Kiến trúc nền tảng:** **MedNeXt-M (`kernel_size=3`)** trên khung **nnU-Net v2.6.0** (`3d_fullres`, patch `128×160×112`), đối chứng có kiểm soát giữa cấu hình **Baseline (`NoAug`)** và **Proposed (`OurAug`)** sử dụng 5 phép Data Augmentation trực tuyến do nhóm thiết kế.
+- **Kiến trúc nền tảng:** **MedNeXt-M (`kernel_size=3`)** trên khung **nnU-Net v2.6.0** (`3d_fullres`, patch `96×96×96` cho thí nghiệm đối chứng mới), đối chứng có kiểm soát giữa cấu hình **Baseline (`NoAug`)** và **Proposed (`OurAug`)** sử dụng 5 phép Data Augmentation trực tuyến do nhóm thiết kế.
 
 ---
 
@@ -100,6 +100,19 @@ Minh họa cho phép biến đổi đặc trưng trên ca `BraTS-SSA-00057-000` 
 ## 3. Kết quả thực nghiệm: `NoAug` vs `OurAug` ($n = 35$ ca)
 
 Cả hai mô hình dùng chung kiến trúc **MedNeXt-M (`kernel_size=3`)**, cùng dữ liệu train 60 ca (5-fold CV `48/12`, seed `12345`) tách biệt hoàn toàn với **35 ca đánh giá** ([`configs/evaluation_cases.json`](configs/evaluation_cases.json)), đánh giá bằng bộ chấm điểm BraTS-SSA ([`evaluation/metrics_SSA.py`](evaluation/metrics_SSA.py)).
+
+### Cấu hình huấn luyện đối chứng
+
+| Thông số | `NoAug` | `OurAug` |
+| :--- | :--- | :--- |
+| Kiến trúc | `MedNeXt-M K3` | `MedNeXt-M K3` |
+| Khởi tạo trọng số | Ngẫu nhiên (`seed = 2026`) | Ngẫu nhiên, cùng seed (`seed = 2026`) |
+| Dữ liệu & Fold | `Fold 0` (`48` train / `12` val nội bộ, split seed `12345`; `35` ca đánh giá ngoài) | Giống `NoAug` |
+| Patch size / Batch size | `96 × 96 × 96` / `2` | `96 × 96 × 96` / `2` |
+| Optimizer & Lịch học | `SGD Nesterov`, `LR = 0.01`, `PolyLR`, `momentum = 0.99`, `weight decay = 3 × 10⁻⁵` | Giống `NoAug` |
+| Hàm mất mát & Deep supervision | `Dice + Cross Entropy`, Deep supervision: `Có` | Giống `NoAug` |
+| Ngân sách huấn luyện | `50` epoch × `250` iterations/epoch (`50` val iter/epoch) | `50` epoch × `250` iterations/epoch (`50` val iter/epoch) |
+| Data augmentation | Tắt hoàn toàn (gồm cả augmentation mặc định của nnU-Net) | 5 phép online của nhóm (tắt augmentation mặc định của nnU-Net) |
 
 | Vùng | Metric | `NoAug` (Mean ± SD \| Median) | `OurAug` (Mean ± SD \| Median) | Δ Mean | Δ Median | Thắng / Hòa / Thua |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
