@@ -26,7 +26,7 @@ def main(argv=None):
     import torch
     import numpy as np
     import nibabel as nib
-    from nnunet_mednext import create_mednext_v1
+    from nnunet_mednext import create_ag_mednext_v1, create_mednext_v1
     from nnunetv2.utilities.plans_handling.plans_handler import PlansManager
     from nnunetv2.inference.predict_from_raw_data import nnUNetPredictor
     torch.set_num_threads(a.threads)
@@ -57,7 +57,8 @@ def main(argv=None):
     cm=pm.get_configuration("3d_fullres")
     # Training checkpoints retain DS heads; load all weights strictly before
     # disabling extra heads for inference. No conversion to historical weights.
-    net=create_mednext_v1(4,4,"M",kernel_size=3,deep_supervision=True)
+    factory=create_ag_mednext_v1 if a.mode.startswith("ag_") else create_mednext_v1
+    net=factory(4,4,"M",kernel_size=3,deep_supervision=True)
     net.load_state_dict(state,strict=True)
     net.do_ds=False
     net.outside_block_checkpointing=False

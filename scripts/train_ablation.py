@@ -12,7 +12,18 @@ import sys
 from scripts._common import ROOT, MODALITIES, EVAL_IDS, configure_framework, sha256_file
 
 COHORT = ROOT / "configs" / "experiments" / "cohort.json"
-NAMES = {"noaug": "nnUNetTrainer_MedNext_NoAug", "ouraug": "nnUNetTrainer_MedNext_OurAug"}
+NAMES = {
+    "noaug": "nnUNetTrainer_MedNext_NoAug",
+    "ouraug": "nnUNetTrainer_MedNext_OurAug",
+    "ag_noaug": "nnUNetTrainer_AGMedNext_NoAug",
+    "ag_ouraug": "nnUNetTrainer_AGMedNext_OurAug",
+}
+PEER_MODE = {
+    "noaug": "ouraug",
+    "ouraug": "noaug",
+    "ag_noaug": "ag_ouraug",
+    "ag_ouraug": "ag_noaug",
+}
 
 
 def read_json(p):
@@ -163,14 +174,14 @@ def main(argv=None):
     name, protocol = prepare_protocol(a.dataset_id, a.fold)
     suffix = "Pilot" if a.pilot else "Quick" if a.quick else ""
     trainer = NAMES[a.mode] + suffix
-    peer = NAMES["ouraug" if a.mode=="noaug" else "noaug"] + suffix
+    peer = NAMES[PEER_MODE[a.mode]] + suffix
     base = Path(os.environ["nnUNet_results"]) / name
     out = base / (trainer+"__nnUNetPlans__3d_fullres") / f"fold_{a.fold}"
     peer_out = base / (peer+"__nnUNetPlans__3d_fullres") / f"fold_{a.fold}"
     seed = 2026 + a.fold
     protocol.update({
         "seed":seed,
-        "model":"MedNeXt-M kernel 3",
+        "model":"AG-MedNeXt-M kernel 3" if a.mode.startswith("ag_") else "MedNeXt-M kernel 3",
         "epochs": 1 if a.pilot else 5 if a.quick else 50,
         "training_iterations_per_epoch":2 if a.pilot else 100 if a.quick else 250,
         "validation_iterations_per_epoch":1 if a.pilot else 20 if a.quick else 50,
@@ -193,7 +204,7 @@ def main(argv=None):
             *list((ROOT/"models/nnunet_mednext/network_architecture/mednextv1").glob("*.py"))])},
     })
     record={"mode":a.mode, "trainer":trainer, "protocol":protocol,
-            "augmentation":augmentation_config() if a.mode=="ouraug" else None}
+            "augmentation":augmentation_config() if a.mode in ("ouraug", "ag_ouraug") else None}
     # Normalise tuples to lists for consistent JSON comparison on subsequent runs.
     record=json.loads(json.dumps(record))
     cfg=out/"ablation_run_config.json"

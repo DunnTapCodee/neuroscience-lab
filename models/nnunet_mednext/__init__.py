@@ -1,1 +1,2 @@
 from .network_architecture.mednextv1.create_mednext_v1 import create_mednext_v1
+from .network_architecture.mednextv1.AGMedNextV1 import AGMedNeXt, create_ag_mednext_v1
