@@ -8,7 +8,7 @@
 Đồ án môn **Khoa học thần kinh** về bài toán **phân đoạn u não glioma trên ảnh MRI đa chuỗi dưới dạng thể tích 3D** theo thiết lập **BraTS-SSA (Sub-Saharan Africa)**:
 - **Đầu vào mô hình:** Tensor 3D 4 kênh đồng không gian giải phẫu (`t1n`, `t1c`, `t2f`, `t2w`).
 - **Đầu ra mô hình:** Logits / mặt nạ phân đoạn theo từng voxel với 4 nhãn (`0`: nền, `1`: lõi hoại tử/không ngấm thuốc `NETC`, `2`: vùng phù nề `ED`, `3`: vùng u ngấm thuốc `ET`), tổng hợp thành 3 vùng đánh giá BraTS: **WT** (`{1,2,3}`), **TC** (`{1,3}`), **ET** (`{3}`).
-- **Kiến trúc nền tảng:** **MedNeXt-M (`kernel_size=3`)** trên khung **nnU-Net v2.6.0** (`3d_fullres`, patch `96×96×96` cho thí nghiệm đối chứng mới), đối chứng có kiểm soát giữa cấu hình **Baseline (`NoAug`)** và **Proposed (`OurAug`)** sử dụng 5 phép Data Augmentation trực tuyến do nhóm thiết kế.
+- **Kiến trúc & cấu hình đối chứng:** Trên khung **nnU-Net v2.6.0** (`3d_fullres`, patch `96×96×96`), đối chứng giữa **Baseline (`NoAug`)** sử dụng **MedNeXt-M (`kernel_size=3`, không augmentation ngẫu nhiên)** và **Full Model (`OurAug`)** tích hợp đồng thời hai cải tiến: kiến trúc **AG-MedNeXt-M (`kernel_size=3`, bổ sung 4 Attention Gates trên skip connections, `+87,764` tham số)** và bộ **5 phép Data Augmentation trực tuyến (`OurAug`)** do nhóm thiết kế.
 
 ---
 
@@ -25,8 +25,10 @@ BraTS_MedNeXt/
 │   ├── nnUNetTrainer_MedNext_Study.py     # Adapter kế thừa nnU-Net v2.6.0 hỗ trợ deep supervision
 │   ├── nnUNetTrainer_MedNext_NoAug.py     # [MỚI] Nhánh đối chứng NoAug (tắt mọi random aug)
 │   ├── nnUNetTrainer_MedNext_OurAug.py    # [MỚI] Nhánh đề xuất OurAug (chèn OurAugPatchTransform)
+│   ├── nnUNetTrainer_AGMedNext_NoAug.py   # [MỞ RỘNG] Biến thể AG-MedNeXt không aug
+│   ├── nnUNetTrainer_AGMedNext_OurAug.py  # [MỞ RỘNG] Biến thể AG-MedNeXt kèm OurAug
 │   └── reference/                         # Tham chiếu chuẩn nnUNetTrainer v2.6.0
-├── models/nnunet_mednext/                 # Kiến trúc MedNeXtV1 (giữ nguyên hash)
+├── models/nnunet_mednext/                 # Kiến trúc MedNeXtV1 (giữ nguyên hash) + AGMedNeXtV1.py, attention_gate.py
 ├── configs/
 │   ├── dataset.json / plans.json          # Cấu hình chuẩn nnU-Net 3d_fullres
 │   ├── evaluation_cases.json              # Danh sách cố định 35 ca đánh giá ngoài
@@ -49,14 +51,17 @@ BraTS_MedNeXt/
 ├── results/
 │   ├── noaug_vs_ouraug/
 │   │   ├── noaug/                         # metrics_per_case.csv, metrics_summary.csv, timings.csv
-│   │   └── ouraug/                        # metrics_per_case.csv, metrics_summary.csv, timings.csv
+│   │   └── ouraug/                        # metrics_per_case.csv, metrics_summary.csv, timings_full.csv
 │   └── combined/
 │       ├── metrics_per_case_all.csv       # Gộp 210 dòng (2 cấu hình × 35 ca × 3 vùng)
 │       ├── metrics_summary_all.csv        # Gộp 48 dòng tổng hợp
-│       ├── timings_all.csv                # Gộp 70 dòng thời gian & VRAM
-│       ├── comparison_summary.csv         # Bảng so sánh paired + Win/Tie/Loss + Sign test + Wilcoxon
+│       ├── timings_all.csv                # Gộp 70 dòng thời gian & VRAM (đồng bộ timings_full.csv)
+│       ├── timings_summary.csv            # Tổng hợp thời gian & VRAM (n=35 và loại warmup n=34)
+│       ├── comparison_summary.csv         # Bảng so sánh paired + Win/Tie/Loss + CI 95% + Wilcoxon
 │       ├── per_case_diff.csv              # Chênh lệch từng ca trên cả 35 ca
-│       └── RESULTS_ANALYSIS.md            # Báo cáo phân tích số liệu chi tiết
+│       ├── outlier_sensitivity.csv        # Độ nhạy ngoại lai (n=35 vs loại BraTS-SSA-00227-000)
+│       ├── RESULTS_ANALYSIS.md            # Báo cáo phân tích số liệu chi tiết (sinh tự động)
+│       └── figures/                       # Bộ 6 biểu đồ đối chứng 300 DPI (fig1..fig6)
 ├── docs/
 │   ├── AUGMENTATION_METHOD.md             # Tài liệu học thuật cho Section III.A
 │   ├── README_TRAIN_ABLATION_VI.md        # Hướng dẫn chi tiết protocol train/infer NoAug vs OurAug
@@ -97,22 +102,22 @@ Minh họa cho phép biến đổi đặc trưng trên ca `BraTS-SSA-00057-000` 
 
 ---
 
-## 3. Kết quả thực nghiệm: `NoAug` vs `OurAug` ($n = 35$ ca)
+## 3. Kết quả thực nghiệm: Baseline (`MedNeXt-M K3 NoAug`) vs Full Model (`AG-MedNeXt-M K3 + OurAug`) ($n = 35$ ca)
 
-Cả hai mô hình dùng chung kiến trúc **MedNeXt-M (`kernel_size=3`)**, cùng dữ liệu train 60 ca (5-fold CV `48/12`, seed `12345`) tách biệt hoàn toàn với **35 ca đánh giá** ([`configs/evaluation_cases.json`](configs/evaluation_cases.json)), đánh giá bằng bộ chấm điểm BraTS-SSA ([`evaluation/metrics_SSA.py`](evaluation/metrics_SSA.py)).
+Cả hai mô hình được huấn luyện trên cùng dữ liệu train 60 ca (5-fold CV `48/12`, seed `12345`) tách biệt hoàn toàn với **35 ca đánh giá** ([`configs/evaluation_cases.json`](configs/evaluation_cases.json)), đánh giá bằng bộ chấm điểm BraTS-SSA ([`evaluation/metrics_SSA.py`](evaluation/metrics_SSA.py)). Trong bảng CSV gốc, khóa `NoAug` tương ứng với **Baseline (`MedNeXt-M K3 NoAug`)** và `OurAug` tương ứng với **Full Model (`AG-MedNeXt-M K3 + OurAug`)**.
 
 ### Cấu hình huấn luyện đối chứng
 
-| Thông số | `NoAug` | `OurAug` |
+| Thông số | Baseline (`NoAug`) | Full Model (`OurAug`) |
 | :--- | :--- | :--- |
-| Kiến trúc | `MedNeXt-M K3` | `MedNeXt-M K3` |
+| Kiến trúc | `MedNeXt-M K3` (`17.55M` params) | `AG-MedNeXt-M K3` (`17.64M` params, `+87,764` params / `+0.50%` từ 4 Attention Gates) |
 | Khởi tạo trọng số | Ngẫu nhiên (`seed = 2026`) | Ngẫu nhiên, cùng seed (`seed = 2026`) |
-| Dữ liệu & Fold | `Fold 0` (`48` train / `12` val nội bộ, split seed `12345`; `35` ca đánh giá ngoài) | Giống `NoAug` |
+| Dữ liệu & Fold | `Fold 0` (`48` train / `12` val nội bộ, split seed `12345`; `35` ca đánh giá ngoài) | Giống Baseline |
 | Patch size / Batch size | `96 × 96 × 96` / `2` | `96 × 96 × 96` / `2` |
-| Optimizer & Lịch học | `SGD Nesterov`, `LR = 0.01`, `PolyLR`, `momentum = 0.99`, `weight decay = 3 × 10⁻⁵` | Giống `NoAug` |
-| Hàm mất mát & Deep supervision | `Dice + Cross Entropy`, Deep supervision: `Có` | Giống `NoAug` |
+| Optimizer & Lịch học | `SGD Nesterov`, `LR = 0.01`, `PolyLR`, `momentum = 0.99`, `weight decay = 3 × 10⁻⁵` | Giống Baseline |
+| Hàm mất mát & Deep supervision | `Dice + Cross Entropy`, Deep supervision: `Có` | Giống Baseline |
 | Ngân sách huấn luyện | `50` epoch × `250` iterations/epoch (`50` val iter/epoch) | `50` epoch × `250` iterations/epoch (`50` val iter/epoch) |
-| Data augmentation | Tắt hoàn toàn (gồm cả augmentation mặc định của nnU-Net) | 5 phép online của nhóm (tắt augmentation mặc định của nnU-Net) |
+| Data augmentation | Tắt hoàn toàn (gồm cả augmentation mặc định của nnU-Net) | 5 phép online `OurAug` (tắt augmentation mặc định của nnU-Net) |
 
 | Vùng | Metric | `NoAug` (Mean ± SD \| Median) | `OurAug` (Mean ± SD \| Median) | Δ Mean | Δ Median | Thắng / Hòa / Thua |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -129,7 +134,13 @@ Cả hai mô hình dùng chung kiến trúc **MedNeXt-M (`kernel_size=3`)**, cù
 1. **Cải thiện ở thước đo Lesion-wise (đặc biệt `TC` và `ET`):** `AVG LesionWise_Score_Dice` tăng `+0.0106` (TC `+0.0143`, ET `+0.0146`), `AVG NSD @ 1.0 mm` tăng `+0.0089` (median tăng `+0.0187`), và median `AVG LesionWise_Score_HD95` giảm từ `3.45` xuống `3.06 mm`.
 2. **Giảm rõ rệt dự đoán dương tính giả (FP):** Tổng số `Num_FP` trên 35 ca giảm ở cả 3 vùng (**WT: 4→3, TC: 5→3, ET: 6→3**), giúp cải thiện mạnh trên các ca như `BraTS-SSA-00171-000` (WT `0.3080 → 0.9294`, TC `0.4776 → 0.9580`, ET `0.4740 → 0.9510`), `BraTS-SSA-00180-000`, `BraTS-SSA-00139-000` và `BraTS-SSA-00210-000`.
 3. **Phân tích ngoại lai & kiểm định thống kê:** Độ lệch giảm nhẹ ở `Legacy_Dice` (`-0.0068`) và tăng `Legacy_HD95` chủ yếu do **1 ca u thể tích rất nhỏ (`BraTS-SSA-00227-000`: WT=3,942, TC=1,049, ET=664 voxel)** bị `OurAug` bỏ sót (`Dice=0.0`, `HD95=374.0 mm`). Bên cạnh đó, với cỡ mẫu $n = 35$, kiểm định Wilcoxon signed-rank chưa đạt ý nghĩa thống kê ($p > 0.05$) do phương sai giữa các ca còn lớn.
-4. **Hiệu năng suy luận (`timings_all.csv`):** Trung vị thời gian inference gần tương đương (`4.67 s/ca` ở `NoAug`, `4.71 s/ca` ở `OurAug`), peak GPU memory khoảng `2.12 GiB` (`2.89 GiB` ở ca warmup đầu tiên).
+4. **Hiệu năng suy luận (`timings_all.csv`):** Trung vị thời gian inference gần tương đương (`4.67 s/ca` ở `NoAug`, `4.73 s/ca` ở `OurAug` từ `timings_full.csv`; mean `4.34 s` vs `4.69 s`, sau warmup `4.32 s` vs `4.38 s`), peak GPU memory khoảng `2.12 GiB` (`2.89 GiB` ở ca warmup đầu tiên).
+
+> **Cải tiến kiến trúc tích hợp trong Full Model (`AG-MedNeXt-M K3 + OurAug`):** Bổ sung 4 cổng Attention Gate (`ag_0..ag_3` trong [`AGMedNextV1.py`](models/nnunet_mednext/network_architecture/mednextv1/AGMedNextV1.py) và [`attention_gate.py`](models/nnunet_mednext/network_architecture/mednextv1/attention_gate.py)) trên 4 skip connections `32 / 64 / 128 / 256` (`reduction=2`), tăng `+87,764` tham số (`+0.50%`, tổng `17,636,889` inference / `17,640,745` kèm DS) và `+1.72 GMACs` mỗi patch `96×96×96`. Kết hợp cùng 5 phép online augmentation (`OurAug`), thời gian suy luận tăng nhẹ từ median `4.67 s → 4.73 s/ca` (`timings_full.csv`) trong khi VRAM steady-state giữ tương đương (`~2.11 GiB`).
+
+![Tổng quan kết quả Baseline (MedNeXt-M NoAug) vs Full Model (AG-MedNeXt-M + OurAug)](results/combined/figures/fig1_metrics_overview.png)
+
+![Chênh lệch từng ca và Win/Tie/Loss giữa Full Model (AG-MedNeXt-M + OurAug) và Baseline (MedNeXt-M NoAug)](results/combined/figures/fig3_per_case_paired_delta.png)
 
 ---
 

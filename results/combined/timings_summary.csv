@@ -1,0 +1,17 @@
+subset,configuration,metric,n_cases,mean,sd,median,min,max
+all_35,NoAug,inference_seconds,35,4.335070,0.708132,4.673326,2.864666,4.771576
+all_35,NoAug,peak_torch_allocated_GiB,35,2.111661,0.010915,2.112995,2.078770,2.127666
+all_35,NoAug,peak_torch_reserved_GiB,35,2.490625,0.039202,2.484375,2.466797,2.712891
+all_35,NoAug,evaluation_seconds,35,50.296736,4.381052,50.871242,37.085931,63.051147
+all_35,OurAug,inference_seconds,35,4.690136,1.938094,4.732756,2.924571,15.075664
+all_35,OurAug,peak_torch_allocated_GiB,35,2.134133,0.132670,2.114172,2.077793,2.893984
+all_35,OurAug,peak_torch_reserved_GiB,35,2.538058,0.176448,2.486328,2.468750,3.365234
+all_35,OurAug,evaluation_seconds,35,49.957485,7.107992,51.084217,17.618689,63.331036
+excl_warmup_34,NoAug,inference_seconds,34,4.322699,0.714932,4.672744,2.864666,4.771576
+excl_warmup_34,NoAug,peak_torch_allocated_GiB,34,2.111694,0.011077,2.113421,2.078770,2.127666
+excl_warmup_34,NoAug,peak_torch_reserved_GiB,34,2.490981,0.039734,2.485352,2.466797,2.712891
+excl_warmup_34,NoAug,evaluation_seconds,34,50.275092,4.445036,50.804711,37.085931,63.051147
+excl_warmup_34,OurAug,inference_seconds,34,4.384679,0.710943,4.732661,2.924571,4.798524
+excl_warmup_34,OurAug,peak_torch_allocated_GiB,34,2.111784,0.011129,2.113995,2.077793,2.126689
+excl_warmup_34,OurAug,peak_torch_reserved_GiB,34,2.513729,0.103604,2.486328,2.468750,3.009766
+excl_warmup_34,OurAug,evaluation_seconds,34,49.901474,7.207041,51.074187,17.618689,63.331036

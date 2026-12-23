@@ -1,12 +1,13 @@
 """Dependency-free tests of project integrity, train/eval separation, and result comparison."""
 import csv
+import statistics as st
 import tempfile
 import unittest
 from pathlib import Path
 from scripts._common import ROOT, EVAL_IDS, MODALITIES
 from scripts.check_project import main
 from scripts.preprocess import prepare
-from evaluation.compare_experiments import build_comparison
+from evaluation.compare_experiments import build_comparison, combine_raw_results
 
 
 class ProjectTests(unittest.TestCase):
@@ -39,6 +40,23 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(len(list((dest / "labelsTr").glob("*.nii.gz"))), 5)
             self.assertEqual((dest / "imagesTr" / "BraTS-SSA-99000-000_0000.nii.gz").read_bytes(), b"t1n")
 
+    def test_combine_raw_results_sync(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            pc_out, sum_out, tim_out = combine_raw_results(
+                ROOT / "results" / "noaug_vs_ouraug" / "noaug",
+                ROOT / "results" / "noaug_vs_ouraug" / "ouraug",
+                out,
+            )
+            with tim_out.open(newline="", encoding="utf-8") as f:
+                tim_rows = list(csv.DictReader(f))
+            self.assertEqual(len(tim_rows), 70)
+            ouraug_inf = [float(r["inference_seconds"]) for r in tim_rows if r["configuration"] == "OurAug"]
+            self.assertAlmostEqual(st.mean(ouraug_inf), 4.690136, places=5)
+            self.assertAlmostEqual(st.median(ouraug_inf), 4.732756, places=5)
+            self.assertTrue(pc_out.is_file())
+            self.assertTrue(sum_out.is_file())
+
     def test_compare_experiments_outputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
@@ -55,6 +73,8 @@ class ProjectTests(unittest.TestCase):
             self.assertAlmostEqual(float(avg_dice["NoAug_mean"]), 0.815908, places=5)
             self.assertAlmostEqual(float(avg_dice["OurAug_mean"]), 0.826548, places=5)
             self.assertTrue((out / "per_case_diff.csv").is_file())
+            self.assertTrue((out / "timings_summary.csv").is_file())
+            self.assertTrue((out / "outlier_sensitivity.csv").is_file())
             self.assertTrue((out / "RESULTS_ANALYSIS.md").is_file())
 
 
